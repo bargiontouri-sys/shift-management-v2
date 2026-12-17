@@ -78,8 +78,8 @@ export default function Login() {
                       ))}
                     </div>
                 }
-                <button onClick={()=>setShowPin(v=>!v)}
-                  style={{ position:'absolute', right:0, background:'none', border:'none', color:'var(--tx3)', cursor:'pointer', padding:6 }}>
+                <button type="button" aria-label={showPin?'PINを隠す':'PINを表示'} onClick={()=>setShowPin(v=>!v)}
+                  style={{ position:'absolute', right:0, top:'50%', transform:'translateY(-50%)', zIndex:2, background:'none', border:'none', color:'var(--tx3)', cursor:'pointer', padding:10, touchAction:'manipulation' }}>
                   {showPin ? <EyeOff size={18}/> : <Eye size={18}/>}
                 </button>
               </div>

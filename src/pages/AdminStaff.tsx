@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { yen } from '../lib/utils'
 import { useAuth } from '../lib/store'
 import { api } from '../lib/api'
+import { PinInput } from '../lib/PinInput'
 
 export function AdminStaff() {
   const { staff:me } = useAuth()
@@ -105,7 +106,7 @@ export function AdminStaff() {
                       <div style={{ gridColumn:'1 / -1', fontSize:10, color:'var(--tx3)' }}>この日より前の勤務はアルバイト時給で計算します（空欄なら全期間月給）</div>
                     </div>
                   )}
-                  <div><label className="lbl">新しいPIN（変更する場合）</label><input type="password" maxLength={4} value={buf.pin} onChange={e=>setBuf((p:any)=>({...p,pin:e.target.value}))} placeholder="変更しない場合は空欄" style={{...s,fontFamily:'var(--mono)',letterSpacing:'0.3em'}}/></div>
+                  <div><label className="lbl">新しいPIN（変更する場合）</label><PinInput value={buf.pin||''} onChange={v=>setBuf((p:any)=>({...p,pin:v}))} placeholder="変更しない場合は空欄" style={{...s,fontFamily:'var(--mono)',letterSpacing:'0.3em'}}/></div>
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}><input type="checkbox" id={`a-${s.id}`} checked={buf.isAdmin} onChange={e=>setBuf((p:any)=>({...p,isAdmin:e.target.checked}))}/><label htmlFor={`a-${s.id}`} className="lbl" style={{ margin:0, cursor:'pointer' }}>管理者権限</label></div>
                   <div style={{ display:'flex', gap:8 }}>
                     <button className="btn btn-p" onClick={save} disabled={saving} style={{ flex:1 }}>{saving?'保存中...':'保存する'}</button>
@@ -146,7 +147,7 @@ export function AdminStaff() {
             <div><label className="lbl">雇用形態</label><select value={form.type} onChange={e=>setForm(p=>({...p,type:e.target.value}))} style={{...s}}><option value="part-time">アルバイト</option><option value="full-time">正社員</option></select></div>
             <div><label className="lbl">{form.type==='full-time'?'月給':'時給'}</label><input type="number" value={form.wage} onChange={e=>setForm(p=>({...p,wage:parseInt(e.target.value)||0}))} style={{...s,fontFamily:'var(--mono)'}}/></div>
           </div>
-          <div><label className="lbl">PIN (4桁)</label><input type="password" maxLength={4} value={form.pin} onChange={e=>setForm(p=>({...p,pin:e.target.value}))} placeholder="0000" style={{...s,fontFamily:'var(--mono)',letterSpacing:'0.3em'}}/></div>
+          <div><label className="lbl">PIN (4桁)</label><PinInput value={form.pin} onChange={v=>setForm(p=>({...p,pin:v}))} placeholder="0000" style={{...s,fontFamily:'var(--mono)',letterSpacing:'0.3em'}}/></div>
           <div style={{ display:'flex', alignItems:'center', gap:8 }}><input type="checkbox" id="new-adm" checked={form.isAdmin} onChange={e=>setForm(p=>({...p,isAdmin:e.target.checked}))}/><label htmlFor="new-adm" className="lbl" style={{ margin:0, cursor:'pointer' }}>管理者権限を付与</label></div>
           <button className="btn btn-p" onClick={add} disabled={saving} style={{ width:'100%', padding:12 }}>{saving?'追加中...':'スタッフを追加する'}</button>
         </div>

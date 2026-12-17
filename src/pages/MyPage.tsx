@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Lock, Eye, EyeOff } from 'lucide-react'
+import { Lock } from 'lucide-react'
+import { PinInput } from '../lib/PinInput'
 import toast from 'react-hot-toast'
 import { useAuth } from '../lib/store'
 import { api } from '../lib/api'
@@ -36,8 +37,6 @@ export default function MyPage() {
   const { staff, setAuth } = useAuth()
   const [cur, setCur] = useState('')
   const [nxt, setNxt] = useState('')
-  const [showCur, setShowCur] = useState(false)
-  const [showNxt, setShowNxt] = useState(false)
   const [saving, setSaving] = useState(false)
   const [punches, setPunches] = useState<any[]>([])
   const [viewDate, setViewDate] = useState(new Date())
@@ -222,18 +221,12 @@ export default function MyPage() {
         </div>
         <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
           {[
-            ['現在のPIN', cur, setCur, showCur, setShowCur],
-            ['新しいPIN', nxt, setNxt, showNxt, setShowNxt],
-          ].map(([l, v, fn, show, setShow]: any) => (
+            ['現在のPIN', cur, setCur],
+            ['新しいPIN', nxt, setNxt],
+          ].map(([l, v, fn]: any) => (
             <div key={l}>
               <label className="lbl">{l}</label>
-              <div style={{ display:'flex', gap:8, alignItems:'center' }}>
-                <input type={show ? 'text' : 'password'} maxLength={4} value={v} onChange={e => fn(e.target.value.replace(/\D/g,''))} placeholder="••••" style={inpStyle}/>
-                <button onClick={() => setShow((s: boolean) => !s)}
-                  style={{ background:'var(--bg3)', border:'1px solid var(--bd2)', color:'var(--tx3)', borderRadius:'var(--r)', padding:'9px 12px', cursor:'pointer', flexShrink:0 }}>
-                  {show ? <EyeOff size={16}/> : <Eye size={16}/>}
-                </button>
-              </div>
+              <PinInput value={v} onChange={fn} style={inpStyle}/>
             </div>
           ))}
           <button className="btn btn-p" onClick={changePin} disabled={saving||cur.length!==4||nxt.length!==4} style={{ width:'100%', marginTop:4 }}>
