@@ -78,9 +78,7 @@ export default function MyPage() {
 
   let totalWage = 0
   if (staff.type === 'full-time') {
-    const bh = staff.wage / (staff.standardMonthlyHours||160)
-    const extraOT = Math.max(0, totalOT - (staff.fixedOvertimeHours||0))
-    totalWage = staff.wage + extraOT*bh*1.25 + totalLN*bh*0.25
+    totalWage = staff.wage
   } else { totalWage = totalPay }
 
   const changePin = async () => {

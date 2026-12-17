@@ -40,8 +40,7 @@ router.get('/', admin, async (req, res) => {
       })
       let totalWage
       if(staff.type==='full-time'){
-        const bh=staff.wage/(staff.standardMonthlyHours||160)
-        totalWage=staff.wage+Math.max(0,totalOT-(staff.fixedOvertimeHours||0))*bh*1.25+totalLN*bh*0.25
+        totalWage=staff.wage
       } else { totalWage=totalPay }
       return { staff:{ id:staff.id, name:staff.name, type:staff.type, wage:staff.wage }, totalHours, totalLNHours:totalLN, totalOTHours:totalOT, totalBreakHours:totalBreak, totalWage, days }
     })
