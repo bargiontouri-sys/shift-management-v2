@@ -27,6 +27,8 @@ model Staff {
   isAdmin              Boolean  @default(false)
   sortOrder            Int      @default(0)
   iconColor            String   @default("")
+  fullTimeFrom         String   @default("")
+  prevHourlyWage       Int      @default(0)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
   store   Store   @relation(fields: [storeId], references: [id])

@@ -4,6 +4,7 @@ export interface Staff {
   id: string; name: string; role: string
   type: 'part-time' | 'full-time'; wage: number
   isAdmin: boolean; fixedOvertimeHours: number; standardMonthlyHours: number; iconColor?: string; sortOrder?: number
+  fullTimeFrom?: string; prevHourlyWage?: number
   store?: { id: string; name: string }
 }
 

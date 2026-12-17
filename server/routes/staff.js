@@ -8,7 +8,7 @@ router.get('/', async (req, res) => {
   try {
     const s = await db.staff.findMany({
       where:{ storeId:req.staff.storeId },
-      select:{ id:true, name:true, role:true, type:true, wage:true, isAdmin:true, fixedOvertimeHours:true, standardMonthlyHours:true, sortOrder:true, iconColor:true },
+      select:{ id:true, name:true, role:true, type:true, wage:true, isAdmin:true, fixedOvertimeHours:true, standardMonthlyHours:true, sortOrder:true, iconColor:true, fullTimeFrom:true, prevHourlyWage:true },
       orderBy:{ sortOrder:'asc' },
     })
     res.json(s)

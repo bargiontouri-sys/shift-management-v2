@@ -43,6 +43,11 @@ export default function MyPage() {
   const [viewDate, setViewDate] = useState(new Date())
   const [selDay, setSelDay] = useState<string|null>(null)
   const [iconColor, setIconColor] = useState('')
+  const [prof, setProf] = useState<any>(null)
+
+  useEffect(() => {
+    api.get('/api/auth/me').then(r => setProf(r.data)).catch(() => {})
+  }, [staff?.id])
 
   useEffect(() => {
     if (staff?.iconColor) setIconColor(staff.iconColor)
@@ -68,19 +73,26 @@ export default function MyPage() {
   let totalHours = 0, totalLN = 0, totalOT = 0, totalPay = 0, totalBreak = 0
   const dayStats: any[] = []
 
+  // 正社員になった日より前の勤務はアルバイト時給で計算
+  const ftFrom: string = prof?.fullTimeFrom ?? staff.fullTimeFrom ?? ''
+  const prevWage: number = prof?.prevHourlyWage ?? staff.prevHourlyWage ?? 0
+  const effOn = (date: string) => (staff.type === 'full-time' && ftFrom && date < ftFrom)
+    ? { type: 'part-time', wage: prevWage }
+    : { type: staff.type as string, wage: staff.wage }
+
   Object.entries(byDate).sort().forEach(([date, logs]) => {
     const ins = logs.filter(l => l.type==='in'), outs = logs.filter(l => l.type==='out')
+    const es = effOn(date)
     for (let i=0; i<Math.min(ins.length,outs.length); i++) {
-      const c = calcPay(staff.wage, staff.type, staff.standardMonthlyHours||160, staff.fixedOvertimeHours||20, ins[i].time, outs[i].time)
-      totalHours += c.total; totalLN += c.ln; totalOT += c.ot; totalPay += c.pay; totalBreak += c.breakH
-      dayStats.push({ date, inT:ins[i].time, outT:outs[i].time, hours:c.total, ln:c.ln, ot:c.ot, pay:c.pay, breakH:c.breakH })
+      const c = calcPay(es.wage, es.type, staff.standardMonthlyHours||160, staff.fixedOvertimeHours||20, ins[i].time, outs[i].time)
+      const pay = es.type === 'part-time' ? c.pay : 0
+      totalHours += c.total; totalLN += c.ln; totalOT += c.ot; totalPay += pay; totalBreak += c.breakH
+      dayStats.push({ date, inT:ins[i].time, outT:outs[i].time, hours:c.total, ln:c.ln, ot:c.ot, pay, breakH:c.breakH, hourly: es.type === 'part-time' })
     }
   })
 
-  let totalWage = 0
-  if (staff.type === 'full-time') {
-    totalWage = staff.wage
-  } else { totalWage = totalPay }
+  const periodEff = effOn(dateDk(pp.end))
+  const totalWage = totalPay + (periodEff.type === 'full-time' ? staff.wage : 0)
 
   const changePin = async () => {
     if (nxt.length!==4||!/^\d+$/.test(nxt)) { toast.error('4桁の数字を入力してください'); return }
@@ -181,7 +193,7 @@ export default function MyPage() {
                   </div>
                   <div style={{ display:'flex', alignItems:'center', gap:12 }}>
                     <span style={{ fontFamily:'var(--mono)', fontSize:11, color:'var(--tx2)' }}>{d.hours.toFixed(1)}h</span>
-                    {staff.type === 'part-time' && <span style={{ fontFamily:'var(--mono)', fontSize:12, fontWeight:700, color:'var(--ac)' }}>{yen(d.pay)}</span>}
+                    {d.hourly && <span style={{ fontFamily:'var(--mono)', fontSize:12, fontWeight:700, color:'var(--ac)' }}>{yen(d.pay)}</span>}
                   </div>
                 </button>
                 {selDay===d.date&&(

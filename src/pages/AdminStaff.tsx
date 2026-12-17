@@ -24,7 +24,7 @@ export function AdminStaff() {
   const save = async () => {
     setSaving(true)
     try {
-      const p: any = { name:buf.name, role:buf.role, type:buf.type, wage:parseInt(buf.wage), isAdmin:buf.isAdmin }
+      const p: any = { name:buf.name, role:buf.role, type:buf.type, wage:parseInt(buf.wage), isAdmin:buf.isAdmin, fullTimeFrom:buf.type==='full-time'?(buf.fullTimeFrom||''):'', prevHourlyWage:parseInt(buf.prevHourlyWage)||0 }
       if (buf.pin) p.pin = buf.pin
       await api.patch(`/api/staff/${editId}`, p)
       toast.success('更新しました'); setEditId(null)
@@ -98,6 +98,13 @@ export function AdminStaff() {
                     <div><label className="lbl">雇用形態</label><select value={buf.type} onChange={e=>setBuf((p:any)=>({...p,type:e.target.value}))} style={{...s}}><option value="part-time">アルバイト</option><option value="full-time">正社員</option></select></div>
                     <div><label className="lbl">{buf.type==='full-time'?'月給':'時給'}</label><input type="number" value={buf.wage} onChange={e=>setBuf((p:any)=>({...p,wage:e.target.value}))} style={{...s,fontFamily:'var(--mono)'}}/></div>
                   </div>
+                  {buf.type==='full-time'&&(
+                    <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10 }}>
+                      <div><label className="lbl">正社員になった日</label><input type="date" value={buf.fullTimeFrom||''} onChange={e=>setBuf((p:any)=>({...p,fullTimeFrom:e.target.value}))} style={{...s,fontFamily:'var(--mono)'}}/></div>
+                      <div><label className="lbl">それ以前の時給</label><input type="number" value={buf.prevHourlyWage||''} onChange={e=>setBuf((p:any)=>({...p,prevHourlyWage:e.target.value}))} placeholder="例 1200" style={{...s,fontFamily:'var(--mono)'}}/></div>
+                      <div style={{ gridColumn:'1 / -1', fontSize:10, color:'var(--tx3)' }}>この日より前の勤務はアルバイト時給で計算します（空欄なら全期間月給）</div>
+                    </div>
+                  )}
                   <div><label className="lbl">新しいPIN（変更する場合）</label><input type="password" maxLength={4} value={buf.pin} onChange={e=>setBuf((p:any)=>({...p,pin:e.target.value}))} placeholder="変更しない場合は空欄" style={{...s,fontFamily:'var(--mono)',letterSpacing:'0.3em'}}/></div>
                   <div style={{ display:'flex', alignItems:'center', gap:8 }}><input type="checkbox" id={`a-${s.id}`} checked={buf.isAdmin} onChange={e=>setBuf((p:any)=>({...p,isAdmin:e.target.checked}))}/><label htmlFor={`a-${s.id}`} className="lbl" style={{ margin:0, cursor:'pointer' }}>管理者権限</label></div>
                   <div style={{ display:'flex', gap:8 }}>
