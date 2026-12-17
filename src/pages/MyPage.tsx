@@ -48,15 +48,16 @@ export default function MyPage() {
     if (staff?.iconColor) setIconColor(staff.iconColor)
   }, [staff?.iconColor])
 
-  if (!staff) return null
-
   const pp = getPayPeriod(viewDate)
 
   useEffect(() => {
+    if (!staff) return
     const from = dateDk(pp.start)
     const to = dateDk(pp.end)
     api.get(`/api/punches?from=${from}&to=${to}&staffId=${staff.id}`).then(r => setPunches(r.data)).catch(() => {})
-  }, [viewDate])
+  }, [viewDate, staff?.id])
+
+  if (!staff) return null
 
   const prevPeriod = () => { const d = new Date(viewDate); d.setMonth(d.getMonth()-1); setViewDate(d) }
   const nextPeriod = () => { const d = new Date(viewDate); d.setMonth(d.getMonth()+1); setViewDate(d) }
@@ -132,23 +133,6 @@ export default function MyPage() {
             <span style={{ fontWeight:900, color:c as string, fontSize:13, fontFamily:'var(--mono)' }}>{v}</span>
           </div>
         ))}
-      </div>
-
-      {/* アイコンカラー */}
-      <div className="card">
-        <p className="lbl" style={{ marginBottom:14 }}>アイコンカラー</p>
-        <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:14 }}>
-          <div style={{ width:48, height:48, background:currentColor, borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center', fontSize:20, color:'#fff', fontWeight:900 }}>{staff.name[0]}</div>
-          <span style={{ fontSize:12, color:'var(--tx3)' }}>選択中: <span style={{ color:currentColor, fontWeight:700 }}>{currentColor}</span></span>
-        </div>
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)', gap:8 }}>
-          {ICON_COLORS.map(color => (
-            <button key={color} onClick={() => changeIconColor(color)}
-              style={{ aspectRatio:'1', background:color, borderRadius:'6px', border:`3px solid ${currentColor===color?'var(--tx)':'transparent'}`, cursor:'pointer', transition:'all 0.15s', display:'flex', alignItems:'center', justifyContent:'center' }}>
-              {currentColor===color && <span style={{ color:'#fff', fontSize:16, fontWeight:900 }}>✓</span>}
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* 勤怠・給与 */}
@@ -243,6 +227,20 @@ export default function MyPage() {
           <button className="btn btn-p" onClick={changePin} disabled={saving||cur.length!==4||nxt.length!==4} style={{ width:'100%', marginTop:4 }}>
             {saving ? '変更中...' : 'PINを変更する'}
           </button>
+        </div>
+      </div>
+
+      {/* アイコンカラー（コンパクト） */}
+      <div className="card" style={{ padding:'12px 14px' }}>
+        <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:10 }}>
+          <div style={{ width:22, height:22, background:currentColor, borderRadius:5, display:'flex', alignItems:'center', justifyContent:'center', fontSize:11, color:'#fff', fontWeight:900, flexShrink:0 }}>{staff.name[0]}</div>
+          <p className="lbl" style={{ margin:0 }}>アイコンカラー</p>
+        </div>
+        <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+          {ICON_COLORS.map(color => (
+            <button key={color} onClick={() => changeIconColor(color)} aria-label={color}
+              style={{ width:20, height:20, padding:0, background:color, borderRadius:'50%', border:'none', outline: currentColor===color ? '2px solid var(--tx)' : 'none', outlineOffset:2, cursor:'pointer', flexShrink:0 }}/>
+          ))}
         </div>
       </div>
     </div>
